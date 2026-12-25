@@ -1511,15 +1511,17 @@ function mgRender(k,el){const s=ST[k],G=GAMES.find(x=>x.k===k);
  const R=s.rounds[s.i],M=MINI[R.g];
  if(s.ph==='ready'){el.innerHTML=head+`<div class="mgcard">${k==='marathon'?`<p class="pkban" style="margin:0">${M.e} ${M.t}</p>`:''}<p class="q" style="margin:0">${M.how(R.lv)}</p><button class="btn" data-mg="go">جاهز، ابدأ</button></div>`;return}
  if(s.ph==='play'){el.innerHTML=head+`<div class="mgbox" id="mgBox-${k}"></div>`;s._pl=s.i;M.play($('mgBox-'+k),M.gen(mgSeed(s,s.i),R.lv),(p,n)=>mgFinish(k,s,p,n),R.lv);try{$('mgBox-'+k).scrollIntoView({block:'center'})}catch(x){}return}
- el.innerHTML=head+`<div class="res"><p class="note" style="margin:0">${M.e} ${M.t}</p><p class="big" style="color:${mgPts(s.last.p)};margin:0;font-size:56px;line-height:1">${s.last.p}</p><p class="q" style="margin:0">نقطة</p>${s.last.note?`<p class="note" style="margin:0">${s.last.note}</p>`:''}<p class="note" id="mgW-${k}" style="margin:0;font-weight:800"></p><button class="btn" data-mg="next">${s.i+1<N?'الجولة التالية':'النتيجة'}</button></div>`;mgWaitTick(k,s)}
+ el.innerHTML=head+`<div class="res"><p class="note" style="margin:0">${M.e} ${M.t}</p><p class="big" style="color:${mgPts(s.last.p)};margin:0;font-size:56px;line-height:1">${s.last.p}</p><p class="q" style="margin:0">نقطة</p>${s.last.note?`<p class="note" style="margin:0">${s.last.note}</p>`:''}<p class="note" id="mgW-${k}" style="margin:0;font-weight:800"></p><span id="mgK-${k}"></span><button class="btn" data-mg="next">${s.i+1<N?'الجولة التالية':'النتيجة'}</button></div>`;mgWaitTick(k,s)}
 function mgPlayers(k,s){return Object.values(FBD[k+'_'+s.code]||{}).filter(v=>v&&v.n)}
-function mgWaitInfo(k,s){const L=mgPlayers(k,s),done=L.filter(v=>(v.r||0)>s.i).length,R=s.rounds[s.i],left=Math.max(0,Math.ceil(((s.fin||Date.now())+(MGMAX[R.g]+5)*1000-Date.now())/1000));return{n:L.length,done,left,ok:(L.length&&done>=L.length)||left<=0}}
+function mgLead(s){return PARTY&&PARTY.code?!!PARTY.host:!!s.own}
+function mgWaitInfo(k,s){const L=mgPlayers(k,s),pend=L.filter(v=>(v.r||0)<=s.i).map(v=>v.n),sk=(FBD[k+'_'+s.code]||{})._skip;return{n:L.length,done:L.length-pend.length,pend,ok:L.length<=1||!pend.length||(typeof sk==='number'&&sk>=s.i)}}
 function mgAdvance(k,s){if(s.ph!=='done')return;if(!partyCanNext(k,s.i+1)){s.wait=true;return}clearInterval(s._wt);s.wait=false;s.i++;s.ph='ready';const g=GAMES.find(x=>x.k===k);if(g&&tab===k)draw(g)}
 function mgWaitTick(k,s){clearInterval(s._wt);s._wt=setInterval(()=>{if(ST[k]!==s||s.ph!=='done'){clearInterval(s._wt);return}const w=mgWaitInfo(k,s),e=document.getElementById('mgW-'+k);
- if(e)e.textContent=w.n>1?`خلّص ${w.done} من ${w.n} · ننتقل حين يخلّص الجميع أو بعد ${w.left} ث`:'';if(w.n>1&&w.ok&&Date.now()-s.fin>2500)mgAdvance(k,s)},1000)}
+ if(e)e.textContent=w.n>1?(w.pend.length?`خلّص ${w.done} من ${w.n} · باقي: ${w.pend.join('، ')}`:'خلّص الجميع ✔️'):'';const sk=document.getElementById('mgK-'+k);if(sk)sk.innerHTML=w.n>1&&w.pend.length&&mgLead(s)?'<button class="btn2" data-mg="skip">كمّلوا بدون المتأخرين</button>':'';if(w.n>1&&w.ok&&Date.now()-s.fin>2500)mgAdvance(k,s)},1000)}
 function mgClick(k,e){const s=ST[k];if(!s)return;const b=e.target.closest('[data-mg]');if(!b)return;const a=b.dataset.mg;
  if(a==='go'&&s.ph==='ready'){s.ph='play';s.t0=Date.now();return true}
- if(a==='next'&&s.ph==='done'){const w=mgWaitInfo(k,s);if(!w.ok){const el=document.getElementById('mgW-'+k);if(el)el.textContent=`ننتظر البقية: خلّص ${w.done} من ${w.n} · أو بعد ${w.left} ث`;return}mgAdvance(k,s);return}}
+ if(a==='next'&&s.ph==='done'){const w=mgWaitInfo(k,s);if(!w.ok){const el=document.getElementById('mgW-'+k);if(el)el.textContent=`ننتظر البقية: باقي ${w.pend.join('، ')}`;return}mgAdvance(k,s);return}
+ if(a==='skip'&&s.ph==='done'&&mgLead(s)){const gk=k+'_'+s.code;(FBD[gk]=FBD[gk]||{})._skip=s.i;fetch(fbUrl('games/'+gk+'/_skip'),{method:'PUT',body:JSON.stringify(s.i)}).catch(()=>{});mgAdvance(k,s);return}}
 function mgGame(k,t,q,d,lead,blurb,plan){MGK.push(k);GAMES.push({k,q,e:'',d,t,lead,blurb,hold(){const s=ST[k];return !!(s&&s.ph==='play'&&s._pl===s.i&&document.getElementById('mgBox-'+k))},
  start(code){const nm=(document.getElementById('mgName-'+k)?.value||PNAME||'').trim()||'لاعب';if(nm!=='لاعب'&&nm!==PNAME)setName(nm);mgStop();ST[k]={code,name:nm,rounds:plan(rng(code*13+7)),i:0,ph:'ready',sc:0,got:[],tm:0}},
  render(el){mgRender(k,el)},click(e){return mgClick(k,e)}})}
@@ -1948,7 +1950,7 @@ function draw(g){if(g.hold&&g.hold())return;const el=$('st-'+g.k);el.style.textA
 function toast(el,msg){const p=document.createElement('p');p.className='note';p.textContent=msg;el.appendChild(p);setTimeout(()=>p.remove(),2500)}
 GAMES.forEach(g=>{const el=$('st-'+g.k);
  el.addEventListener('click',e=>{
-  const n=e.target.closest('[data-new]');if(n&&g.start){g.start(10000+Math.floor(Math.random()*90000));try{metaHost(g)}catch(x){}draw(g);return}
+  const n=e.target.closest('[data-new]');if(n&&g.start){g.start(10000+Math.floor(Math.random()*90000));try{if(ST[g.k])ST[g.k].own=true}catch(x){}try{metaHost(g)}catch(x){}draw(g);return}
   const j=e.target.closest('[data-join]');if(j&&g.start){const v=+digits($('in-'+g.k).value);if(!v||String(v).length<5){$('in-'+g.k).focus();toast(el,'الرمز مكوّن من ٥ أرقام');return}g.start(v);try{metaJoin(g)}catch(x){}draw(g);return}
   if(e.target.closest('[data-bzopen]')){ST.bz={k:g.k,buzz:null};draw(g);return}
   if(e.target.closest('[data-bzexit]')){ST.bz=null;draw(g);return}

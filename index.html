@@ -1502,7 +1502,7 @@ function mgT(f,ms){const id=setTimeout(f,ms);MGT.push(id);return id}
 function mgI(f,ms){const id=setInterval(f,ms);MGT.push(id);return id}
 function mgStop(){MGT.forEach(id=>{clearTimeout(id);clearInterval(id)});MGT=[];if(mgStop.raf)cancelAnimationFrame(mgStop.raf)}
 function mgSeed(s,i){let h=0;const g=s.rounds[i].g;for(const c of g)h=(h*31+c.charCodeAt(0))%100000;return rng(s.code*97+i*13+h)}
-function mgFinish(k,s,p,note){if(s.ph!=='play')return;mgStop();p=Math.max(0,Math.min(100,Math.round(p)));s.last={p,note:note||''};s.sc+=p;s.got.push(p);s.tm=(s.tm||0)+(Date.now()-s.t0)/1000;s.ph='done';const g=GAMES.find(x=>x.k===k);if(g&&tab===k)draw(g)}
+function mgFinish(k,s,p,note){if(s.ph!=='play')return;mgStop();p=Math.max(0,Math.min(100,Math.round(p)));s.last={p,note:note||''};s.sc+=p;s.got.push(p);s.tm=(s.tm||0)+(Date.now()-s.t0)/1000;s.fin=Date.now();s.ph='done';const g=GAMES.find(x=>x.k===k);if(g&&tab===k)draw(g)}
 function mgPts(p){return p>=90?'#1e8449':p>=60?'var(--sun)':'var(--acc)'}
 function mgRender(k,el){const s=ST[k],G=GAMES.find(x=>x.k===k);
  if(!s){el.innerHTML=codeScreen(k,G.t,G.blurb,`<label style="font-weight:700" for="mgName-${k}">اسمك</label><input id="mgName-${k}" maxlength="20" value="${esc(PNAME||'')}" placeholder="اكتب اسمك" style="font:inherit;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);text-align:center;max-width:260px">`);return}
@@ -1511,10 +1511,15 @@ function mgRender(k,el){const s=ST[k],G=GAMES.find(x=>x.k===k);
  const R=s.rounds[s.i],M=MINI[R.g];
  if(s.ph==='ready'){el.innerHTML=head+`<div class="mgcard">${k==='marathon'?`<p class="pkban" style="margin:0">${M.e} ${M.t}</p>`:''}<p class="q" style="margin:0">${M.how(R.lv)}</p><button class="btn" data-mg="go">جاهز، ابدأ</button></div>`;return}
  if(s.ph==='play'){el.innerHTML=head+`<div class="mgbox" id="mgBox-${k}"></div>`;s._pl=s.i;M.play($('mgBox-'+k),M.gen(mgSeed(s,s.i),R.lv),(p,n)=>mgFinish(k,s,p,n),R.lv);try{$('mgBox-'+k).scrollIntoView({block:'center'})}catch(x){}return}
- el.innerHTML=head+`<div class="res"><p class="note" style="margin:0">${M.e} ${M.t}</p><p class="big" style="color:${mgPts(s.last.p)};margin:0;font-size:56px;line-height:1">${s.last.p}</p><p class="q" style="margin:0">نقطة</p>${s.last.note?`<p class="note" style="margin:0">${s.last.note}</p>`:''}<button class="btn" data-mg="next">${s.i+1<N?'الجولة التالية':'النتيجة'}</button></div>`}
+ el.innerHTML=head+`<div class="res"><p class="note" style="margin:0">${M.e} ${M.t}</p><p class="big" style="color:${mgPts(s.last.p)};margin:0;font-size:56px;line-height:1">${s.last.p}</p><p class="q" style="margin:0">نقطة</p>${s.last.note?`<p class="note" style="margin:0">${s.last.note}</p>`:''}<p class="note" id="mgW-${k}" style="margin:0;font-weight:800"></p><button class="btn" data-mg="next">${s.i+1<N?'الجولة التالية':'النتيجة'}</button></div>`;mgWaitTick(k,s)}
+function mgPlayers(k,s){return Object.values(FBD[k+'_'+s.code]||{}).filter(v=>v&&v.n)}
+function mgWaitInfo(k,s){const L=mgPlayers(k,s),done=L.filter(v=>(v.r||0)>s.i).length,R=s.rounds[s.i],left=Math.max(0,Math.ceil(((s.fin||Date.now())+(MGMAX[R.g]+5)*1000-Date.now())/1000));return{n:L.length,done,left,ok:(L.length&&done>=L.length)||left<=0}}
+function mgAdvance(k,s){if(s.ph!=='done')return;if(!partyCanNext(k,s.i+1)){s.wait=true;return}clearInterval(s._wt);s.wait=false;s.i++;s.ph='ready';const g=GAMES.find(x=>x.k===k);if(g&&tab===k)draw(g)}
+function mgWaitTick(k,s){clearInterval(s._wt);s._wt=setInterval(()=>{if(ST[k]!==s||s.ph!=='done'){clearInterval(s._wt);return}const w=mgWaitInfo(k,s),e=document.getElementById('mgW-'+k);
+ if(e)e.textContent=w.n>1?`خلّص ${w.done} من ${w.n} · ننتقل حين يخلّص الجميع أو بعد ${w.left} ث`:'';if(w.n>1&&w.ok&&Date.now()-s.fin>2500)mgAdvance(k,s)},1000)}
 function mgClick(k,e){const s=ST[k];if(!s)return;const b=e.target.closest('[data-mg]');if(!b)return;const a=b.dataset.mg;
  if(a==='go'&&s.ph==='ready'){s.ph='play';s.t0=Date.now();return true}
- if(a==='next'&&s.ph==='done'){if(!partyCanNext(k,s.i+1)){s.wait=true;return true}s.wait=false;s.i++;s.ph='ready';return true}}
+ if(a==='next'&&s.ph==='done'){const w=mgWaitInfo(k,s);if(!w.ok){const el=document.getElementById('mgW-'+k);if(el)el.textContent=`ننتظر البقية: خلّص ${w.done} من ${w.n} · أو بعد ${w.left} ث`;return}mgAdvance(k,s);return}}
 function mgGame(k,t,q,d,lead,blurb,plan){MGK.push(k);GAMES.push({k,q,e:'',d,t,lead,blurb,hold(){const s=ST[k];return !!(s&&s.ph==='play'&&s._pl===s.i&&document.getElementById('mgBox-'+k))},
  start(code){const nm=(document.getElementById('mgName-'+k)?.value||PNAME||'').trim()||'لاعب';if(nm!=='لاعب'&&nm!==PNAME)setName(nm);mgStop();ST[k]={code,name:nm,rounds:plan(rng(code*13+7)),i:0,ph:'ready',sc:0,got:[],tm:0}},
  render(el){mgRender(k,el)},click(e){return mgClick(k,e)}})}
@@ -1528,6 +1533,7 @@ MINI.simon={t:'تذكّر الترتيب',e:'🧠',how:()=>'تولع الألو�
   const lit=(i,on)=>pads[i].classList.toggle('on',on);
   const show=()=>{inp=false;pos=0;st.textContent='شاهد…';lb.textContent='الطول: '+len;const sp=Math.max(320,650-len*25);let k=0;
    const step=()=>{if(k>=len){st.textContent='دورك! 0/'+len;inp=true;return}const i=P.seq[k];lit(i,true);mgT(()=>{lit(i,false);k++;mgT(step,160)},sp)};mgT(step,600)};
+  mgT(()=>fin((len-3)*10,'انتهى الوقت (75 ثانية)'),75000);
   pads.forEach(b=>b.onclick=()=>{if(!inp)return;const i=+b.dataset.p;lit(i,true);mgT(()=>lit(i,false),180);
    if(i!==P.seq[pos]){inp=false;box.querySelector('.smg').classList.add('shk');try{navigator.vibrate&&navigator.vibrate(150)}catch(x){}return mgT(()=>fin((len-3)*10,`وصلت إلى ${len-1>=3?len-1:0} ألوان صحيحة متتالية`),700)}
    pos++;st.textContent='دورك! '+pos+'/'+len;if(pos===len){inp=false;if(len>=13)return mgT(()=>fin(100,'أكملت أطول ترتيب!'),400);len++;st.textContent='صح ✔️';mgT(show,700)}});
@@ -1544,14 +1550,14 @@ MINI.monkeys={t:'عدّ القرود',e:'🐒',how:lv=>`تمر قرود على �
    const kf=m.back?[{left:a+'px',transform:`scale(${m.sz})${fl}`},{left:mid+'px',offset:.5,transform:`scale(${m.sz})${fl}`},{left:a+'px',transform:`scale(${m.sz})${fl}`}]:[{left:a+'px',transform:`scale(${m.sz})${fl}`},{left:b+'px',transform:`scale(${m.sz})${fl}`}];
    try{d.animate(kf,{duration:m.tt*1000*(m.back?1.3:1),easing:'linear',fill:'forwards'})}catch(x){}},m.at*1000));
   mgT(()=>{box.innerHTML=`<p class="q" style="margin:0">كم قردًا ظهر؟</p><form class="row" id="mkF2" style="justify-content:center"><input class="inp" id="mkIn" inputmode="numeric" maxlength="3" style="width:120px;font-size:28px;text-align:center" autofocus><button class="btn" type="submit">أرسل</button></form>`;
-   const f=box.querySelector('#mkF2');f.onsubmit=ev=>{ev.preventDefault();const g=parseInt(digits(box.querySelector('#mkIn').value),10);if(isNaN(g))return;const df=Math.abs(g-P.n);
+   mgT(()=>fin(0,'انتهى الوقت قبل أن تكتب العدد، وكان العدد '+P.n),20000);const f=box.querySelector('#mkF2');f.onsubmit=ev=>{ev.preventDefault();const g=parseInt(digits(box.querySelector('#mkIn').value),10);if(isNaN(g))return;const df=Math.abs(g-P.n);
     fin([100,70,40,20][df]??0,`العدد الصحيح ${P.n} وإجابتك ${g}`)}},P.dur*1000+900)}};
 
 /* 3) ردة الفعل */
 MINI.react={t:'ردة الفعل',e:'⚡',how:()=>'الشاشة حمراء. أول ما تصير خضراء اضغط عليها بأسرع ما يمكن. إن ضغطت قبل أن تخضر تخسر الجولة.',
  gen:r=>({wait:1500+r()*2600}),
  play(box,P,fin){box.innerHTML=`<button class="rxb" id="rxB">انتظر…</button>`;const b=box.querySelector('#rxB');let go=0;
-  mgT(()=>{go=performance.now();b.classList.add('go');b.textContent='اضغط!'},P.wait);
+  mgT(()=>{go=performance.now();b.classList.add('go');b.textContent='اضغط!';mgT(()=>fin(0,'لم تضغط'),6000)},P.wait);
   b.onpointerdown=ev=>{ev.preventDefault();if(!go){b.classList.add('early');b.textContent='مبكر!';return fin(0,'ضغطت قبل أن تخضر الشاشة')}const ms=Math.round(performance.now()-go);fin(100-(ms-180)/4,`سرعتك ${ms} جزء من الألف من الثانية`)}}};
 
 /* 4) وقّف العداد */
@@ -1576,11 +1582,11 @@ MINI.stroop={t:'لون الكلمة',e:'🎨',how:()=>'تظهر كلمة لون 
 const ODDP=[['🍎','🍅'],['📘','📗'],['🔶','🔸'],['🌷','🌹'],['🍇','🫐'],['🎾','🥎'],['🔒','🔓'],['📕','📙'],['☕','🍵'],['🌲','🌳'],['🏠','🏡'],['🔑','🗝️'],['🍋','🍈'],['🔴','🟠'],['💚','💙'],['⭐','🌟'],['🚗','🚙'],['🥛','🥃'],['⚪','⚫'],['🟦','🟪'],['🍊','🍑'],['🧡','💛'],['📒','📔'],['⛺','🏕️']];
 MINI.odd={t:'الشي المختلف',e:'🔍',how:lv=>`تظهر شبكة رموز متشابهة إلا رمزًا واحدًا. اضغط عليه بأسرع ما يمكن. خمس شبكات${lv?' أكبر من قبل':''}، وكل ضغطة خاطئة تزيد وقتك ثانيتين.`,
  gen:(r,lv)=>({cols:[4,5,6][lv],G:[...Array(5)].map(()=>{const p=ODDP[Math.floor(r()*ODDP.length)],f=r()<.5;return{a:f?p[0]:p[1],b:f?p[1]:p[0],at:Math.floor(r()*1000)}})}),
- play(box,P,fin){let g=0,pen=0;const t0=performance.now(),N=P.cols*P.cols;
+ play(box,P,fin){let g=0,pen=0;const t0=performance.now(),N=P.cols*P.cols;mgT(()=>fin(g*8,`انتهى الوقت بعد ${g} من 5 شبكات`),45000);
   const sh=()=>{const x=P.G[g],at=x.at%N;box.innerHTML=`<p class="note" style="margin:0">الشبكة ${g+1} من 5</p><div class="odg" style="grid-template-columns:repeat(${P.cols},1fr)">${[...Array(N)].map((_,j)=>`<button data-o="${j===at?1:0}">${j===at?x.b:x.a}</button>`).join('')}</div>`;
    box.querySelectorAll('.odg button').forEach(b=>b.onclick=()=>{if(b.dataset.o==='1'){g++;if(g>=5){const s=(performance.now()-t0)/1000+pen;return fin(100-Math.max(0,s-6)*4,`أنهيت الشبكات الخمس في ${s.toFixed(1)} ثانية${pen?' (مع '+pen+' ثوانٍ عقوبة)':''}`)}sh()}else{pen+=2;b.classList.add('bad');try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}}})};sh()}};
 
-const MGALL=['simon','monkeys','react','stopw','stroop','odd'];
+const MGALL=['simon','monkeys','react','stopw','stroop','odd'],MGMAX={simon:80,monkeys:40,react:16,stopw:18,stroop:22,odd:46};
 mgGame('marathon','ماراثون اليمعة','من بطل الماراثون؟','ست ألعاب سريعة متتالية',
  'ست ألعاب سريعة في جولة واحدة طويلة: تذكّر الترتيب، وعدّ القرود، وردة الفعل، ووقّف العداد، ولون الكلمة، والشي المختلف، بترتيب عشوائي. الكل يلعب اللعبة نفسها في الوقت نفسه من هاتفه، وكل لعبة تعطي حتى 100 نقطة، وتتجمع النقاط في لوحة النتائج وشاشة النتائج.',
  'ست ألعاب سريعة بترتيب عشوائي، وكل لعبة حتى 100 نقطة. أنشئ لعبة وأرسل الرمز للبقية، أو ادخلوا معًا من غرفة اليمعة.',

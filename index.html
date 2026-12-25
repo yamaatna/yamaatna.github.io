@@ -1579,7 +1579,7 @@ GAMES.push({k:'cn',one:1,q:'تلميح بكلمة وحدة',e:'',d:'قائد ي�
 let PARTY=null;try{PARTY=JSON.parse(localStorage.getItem('party')||'null')}catch(e){}
 const PCODE=['khalif','talmih','num','case','bingo','place','dalgona'];
 const PSESS=['jeem','mazad','cn','huroof','player','top','emoji','photos','act','bomb','out'];
-const SYNC={talmih:{cur:s=>s.i,adv:s=>TALADV(s)},khalif:{cur:s=>s.i,adv:s=>{s.i++;s.sel=null;s.shown=false;s.wait=false}},place:{cur:s=>s.i,adv:s=>{s.i++;s.ph='ready';s.wait=false}},dalgona:{cur:s=>s.i,adv:s=>{if(s.out||s.ph==='play')return;s.i++;s.wait=false;if(s.i<s.shapes.length){s.ph='ready';dgRound(s)}}}};
+const SYNC={talmih:{cur:s=>s.i,adv:s=>{if(s.mode==='code'&&!s.done)return;TALADV(s)}},khalif:{cur:s=>s.i,adv:s=>{s.i++;s.sel=null;s.shown=false;s.wait=false}},place:{cur:s=>s.i,adv:s=>{s.i++;s.ph='ready';s.wait=false}},dalgona:{cur:s=>s.i,adv:s=>{if(s.out||s.ph==='play')return;s.i++;s.wait=false;if(s.i<s.shapes.length){s.ph='ready';dgRound(s)}}}};
 function pSave(){try{localStorage.setItem('party',JSON.stringify(PARTY?{code:PARTY.code,host:PARTY.host}:null))}catch(e){}}
 function pUrl(x){return fbUrl('games/party_'+PARTY.code+(x||''))}
 function partyCanNext(k,next){if(!PARTY||PARTY.host)return true;const d=PARTY.d||{},s=ST[k];if(d.g!==k||!s||s.code!==d.c)return true;return (d.i||0)>=next}

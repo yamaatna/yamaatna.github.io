@@ -801,14 +801,14 @@ function useSeen(g,arr,kf){kf=kf||(x=>x);markSeen(g,arr.map(x=>qh(kf(x))));retur
 /* لوحة النتائج */
 const FBD={};let FBSUB=null,FBSUBK='',FBPOLL=null,FBLAST={};
 const LIVE={talmih:s=>s.mode==='code'?({s:s.sc,r:s.got.length,T:s.list.length}):null,place:s=>({s:s.sc,r:s.got.length,T:s.rounds.length}),marathon:s=>({s:s.sc,r:s.got.length,T:s.rounds.length,g:s.got.join(',')}),dalgona:s=>({s:s.sc,r:s.got.length,T:s.shapes.length,o:s.out?1:0,tm:Math.round(s.tt||0)}),khalif:s=>s.judge?null:{s:s.sc,r:Math.min(s.i+(s.shown?1:0),s.rounds.length),T:s.rounds.length},
- num:s=>s.mode!=='code'?null:{tm:Math.round((s.tm||0)/1000),s:s.sc,r:Math.min(s.i,s.list.length),T:s.list.length},
- case:s=>({s:s.sc,r:Math.min(s.i,s.list.length),T:s.list.length}),
+ num:s=>s.mode!=='code'?null:{tm:Math.round((s.tm||0)/1000),s:s.sc,r:Math.min(s.i,s.list.length),T:s.list.length,rd:Math.min(s.i+(s.guess!=null?1:0),s.list.length)},
+ case:s=>({s:s.sc,r:Math.min(s.i,s.list.length),T:s.list.length,rd:Math.min(s.i+(s.vote!=null?1:0),s.list.length)}),
  bingo:s=>({s:s.cells.filter(x=>x!==null).length,r:s.cells.filter(x=>x!==null).length,T:16,u:'خانة'})};
 function fbApply(gk,path,data,merge){const o=FBD[gk]=FBD[gk]||{};const p=path.split('/').filter(Boolean);
  if(!p.length){if(merge)Object.assign(o,data||{});else{for(const k in o)delete o[k];Object.assign(o,data||{})}}
  else if(p.length===1){if(data===null)delete o[p[0]];else o[p[0]]=merge?Object.assign(o[p[0]]||{},data):data}
  else{const t=o[p[0]]=o[p[0]]||{};t[p[1]]=data}
- const b=document.getElementById('fbBoard');if(b&&b.dataset.gk===gk)b.innerHTML=fbRows(gk)}
+ const b=document.getElementById('fbBoard');if(b&&b.dataset.gk===gk)b.innerHTML=fbRows(gk);try{if(tab===gk.split('_')[0])rdCheck(gk.split('_')[0],gk,Object.values(o),PNAME,6000)}catch(e){}}
 function fbSub(gk){if(FBSUBK===gk)return;fbUnsub();FBSUBK=gk;
  const poll=()=>fetch(fbUrl('games/'+gk)).then(r=>r.json()).then(d=>fbApply(gk,'/',d||{},false)).catch(()=>{});
  try{FBSUB=new EventSource(fbUrl('games/'+gk));FBSUB.addEventListener('put',e=>{try{const d=JSON.parse(e.data);fbApply(gk,d.path,d.data,false)}catch(x){}});
@@ -821,7 +821,7 @@ function fbRows(gk){const L=Object.entries(FBD[gk]||{}).map(([id,v])=>Object.ass
 function fbBoardHTML(k,s){const gk=k+'_'+s.code;fbSub(gk);
  const nm=PNAME?'':`<div class="row" style="justify-content:center"><input id="fbName" maxlength="20" placeholder="اكتب اسمك ليظهر في اللوحة" style="font:inherit;padding:8px;border-radius:12px;border:2px solid var(--line);text-align:center"><button class="btn2" data-fbname="1">حفظ</button></div>`;
  return `<div class="res"><p class="q" style="margin:0">لوحة النتائج المباشرة</p>${nm}<div id="fbBoard" data-gk="${gk}">${fbRows(gk)}</div></div>`}
-function fbPush(k,s){const f=LIVE[k],v=f&&f(s);if(!v||!PNAME||!s.code)return;const gk=k+'_'+s.code,body=Object.assign({n:PNAME,t:Date.now()},v),sig=JSON.stringify(v)+PNAME;
+function fbPush(k,s){const f=LIVE[k],v=f&&f(s);if(!v||!PNAME||!s.code)return;if(RDG.includes(k)&&typeof v.r==='number'){const R=v.rd??v.r,H=s._sh=s._sh||[0];for(let j=1;j<=R;j++)if(H[j]==null)H[j]=j===R?v.s:(H[j-1]||0);H[R]=v.s;H.length=R+1;v.h=H.join(',')}const gk=k+'_'+s.code,body=Object.assign({n:PNAME,t:Date.now()},v),sig=JSON.stringify(v)+PNAME;
  if(FBLAST[gk]===sig)return;FBLAST[gk]=sig;fbApply(gk,'/'+PID,body,false);fetch(fbUrl(`games/${gk}/${PID}`),{method:'PUT',body:JSON.stringify(body)}).catch(()=>{})}
 function fbAfterDraw(g,el){const s=ST[g.k];
  if(LIVE[g.k]&&s&&s.code&&LIVE[g.k](s)){fbPush(g.k,s);el.insertAdjacentHTML('beforeend',fbBoardHTML(g.k,s))}else if(FBSUBK&&!(s&&s.code&&FBSUBK===g.k+'_'+s.code))fbUnsub();
@@ -1679,11 +1679,15 @@ function mgRender(k,el){const s=ST[k],G=GAMES.find(x=>x.k===k);
   el.innerHTML=head+`<div class="mgcard">${k==='marathon'?`<p class="pkban" style="margin:0">${M.e} ${M.t}</p>`:''}<div class="q mghow" style="margin:0">${M.how(R.lv)}</div>${own?`<button class="btn" data-mg="go">جاهز، ابدأ</button>`:lead?`${R.g==='monkeys'?`<label class="begtog"><input type="checkbox" id="mgTv-${k}"><span><b>📺 القرود على التلفزيون</b><small>إذا فاتحين شاشة النتائج: القرود تمشي على الشاشة الكبيرة فقط، والكل يعدّ منها</small></span></label>`:''}<button class="btn" data-mg="goall">ابدأ الجولة للكل</button>`:`<p class="note" style="margin:0;font-weight:800">⏳ بانتظار المضيف ليبدأ الجولة للكل…</p>`}</div>`;mgReadyWatch(k,s);return}
  if(s.ph==='play'){el.innerHTML=head+`<div class="mgbox" id="mgBox-${k}"></div>`;s._pl=s.i;M.play($('mgBox-'+k),M.gen(mgSeed(s,s.i),R.lv),(p,n)=>mgFinish(k,s,p,n),R.lv,{tv:!!s.tvm});try{$('mgBox-'+k).scrollIntoView({block:'center'})}catch(x){}return}
  el.innerHTML=head+`<div class="res"><p class="note" style="margin:0">${M.e} ${M.t}</p><p class="big" style="color:${mgPts(s.last.p)};margin:0;font-size:56px;line-height:1">${s.last.p}</p><p class="q" style="margin:0">نقطة</p>${s.last.note?`<p class="note" style="margin:0">${s.last.note}</p>`:''}<p class="note" id="mgW-${k}" style="margin:0;font-weight:800"></p><span id="mgK-${k}"></span><button class="btn" data-mg="next">${s.i+1<N?'الجولة التالية':'النتيجة'}</button></div>`;mgWaitTick(k,s)}
-function rdRows(L,i){return L.map(v=>{const g=String(v.g??'').split(','),p=g.length>i&&g[i]!==''?+g[i]:null;return{n:v.n,p,s:v.s||0,pend:p===null}}).sort((a,b)=>(a.pend-b.pend)||((b.p||0)-(a.p||0))||(b.s-a.s))}
+const RDG=['talmih','num','khalif','dalgona','place','case'];
+function rdP(v,i){if(v.h!=null){const c=String(v.h).split(',').map(Number);return c.length>i+1?c[i+1]-(c[i]||0):null}const g=String(v.g??'').split(',');return g.length>i&&g[i]!==''?+g[i]:null}
+function rdCheck(k,gk,L,me,ms){if(!RDG.includes(k))return;L=L.filter(v=>v&&v.n);if(!L.length)return;const m=Math.min(...L.map(v=>v.rd??v.r??0)),T=Math.max(...L.map(v=>v.T||0));RDC[gk]=RDC[gk]||{};const c=RDC[gk];if(c.m==null||L.length<2){if(c.m==null||m<c.m)c.m=m;return}if(m>c.m){c.m=m;const G=GAMES.find(x=>x.k===k);rdPop(`نتائج الجولة ${m}${T?' من '+T:''}`,G?G.t:'',rdRows(L,m-1),me,ms,me?undefined:false)}}
+const RDC={};
+function rdRows(L,i){return L.map(v=>{const p=rdP(v,i);return{n:v.n,p,s:v.s||0,pend:p===null}}).sort((a,b)=>(a.pend-b.pend)||((b.p||0)-(a.p||0))||(b.s-a.s))}
 function rdPop(title,sub,rows,me,ms,onx){document.querySelectorAll('.rdo').forEach(x=>x.remove());const o=document.createElement('div');o.className='rdo';let m=0;
  o.innerHTML=`<div class="rdc"><p class="rdt">${title}</p>${sub?`<p class="rds">${sub}</p>`:''}<div class="rdh"><span></span><span></span><span>الجولة</span><span>المجموع</span></div><ol>${rows.map(r=>{const md=r.pend?'⏳':(['🥇','🥈','🥉'][m]||m+1);if(!r.pend)m++;return `<li class="${r.n===me?'me ':''}${r.pend?'pend':''}"><span class="rk">${md}</span><b>${esc(r.n)}</b><em>${r.pend?'لم ينهِ':'+'+r.p}</em><small>${r.s}</small></li>`}).join('')}</ol><div class="rdbar"><i style="animation-duration:${ms}ms"></i></div>${onx!==false?'<button class="btn rdx">متابعة</button>':''}</div>`;
  document.documentElement.appendChild(o);let gone=false;const close=()=>{if(gone)return;gone=true;o.classList.add('out');setTimeout(()=>o.remove(),250);typeof onx==='function'&&onx()};const b=o.querySelector('.rdx');if(b)b.onclick=close;setTimeout(close,ms);return o}
-function rdTVCheck(){const p=BOARD.party;if(!p||!MGK.includes(p.g)||BOARD.kind!=='ind'||!BOARD.rows)return;const L=BOARD.rows;if(L.length<2)return;const m=Math.min(...L.map(v=>v.r||0)),key=p.g+'_'+BOARD.gc;
+function rdTVCheck(){const p=BOARD.party;if(p&&RDG.includes(p.g)&&BOARD.rows&&BOARD.kind!=='team')return rdCheck(p.g,'tv'+p.g+'_'+BOARD.gc,BOARD.rows,'',8000);if(!p||!MGK.includes(p.g)||BOARD.kind!=='ind'||!BOARD.rows)return;const L=BOARD.rows;if(L.length<2)return;const m=Math.min(...L.map(v=>v.r||0)),key=p.g+'_'+BOARD.gc;
  if(BOARD._rk!==key){BOARD._rk=key;BOARD._rm=m;return}if(m>BOARD._rm){BOARD._rm=m;const i=m-1,G=GAMES.find(x=>x.k===p.g);let R=null;try{R=G.plan(rng(+BOARD.gc*13+7))[i]}catch(e){}rdPop(`نتائج الجولة ${i+1}`,R?MINI[R.g].t:'',rdRows(L,i),'',8000,false)}}
 function mgPlayers(k,s){return Object.values(FBD[k+'_'+s.code]||{}).filter(v=>v&&v.n)}
 function mgLead(s){return PARTY&&PARTY.code?!!PARTY.host:!!s.own}

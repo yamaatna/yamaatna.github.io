@@ -33,7 +33,7 @@ header{overflow:hidden}
 nav{background:var(--bg2);position:sticky;top:0;z-index:5;border-bottom:2px solid var(--line)}
 nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px}
 nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px;display:flex;align-items:center}
-nav a[aria-current=page]{background:var(--sun);color:#2a1300}
+nav a[aria-current=page]{background:var(--sun);color:#2a1300}.sky{width:100%;height:clamp(130px,24vw,230px);margin-top:6px;overflow:hidden;line-height:0}.sky svg{width:100%;height:100%;display:block}.skDhow{animation:skDh 48s linear -18s infinite}@keyframes skDh{from{transform:translateX(1260px)}to{transform:translateX(-60px)}}.skWav{animation:skWv 6s linear infinite}@keyframes skWv{to{transform:translateX(-40px)}}.skSun{transform-origin:820px 78px;animation:skSn 5s ease-in-out infinite alternate}@keyframes skSn{to{transform:scale(1.08);opacity:.85}}@media (prefers-reduced-motion:reduce){.skDhow,.skWav,.skSun{animation:none}.skDhow{transform:translateX(980px)}}
 </style>
 <header id="hero">
   <div class="wrap hero">
@@ -42,6 +42,40 @@ nav a[aria-current=page]{background:var(--sun);color:#2a1300}
     <svg class="dice" viewBox="0 0 120 90" aria-hidden="true"><g transform="rotate(-14 34 50)"><rect x="8" y="24" width="52" height="52" rx="12" fill="#b5483a" stroke="#5a3d1a" stroke-width="4"/><circle cx="22" cy="38" r="5" fill="#fff8ea"/><circle cx="34" cy="50" r="5" fill="#fff8ea"/><circle cx="46" cy="62" r="5" fill="#fff8ea"/></g><g transform="rotate(12 86 44)"><rect x="60" y="18" width="52" height="52" rx="12" fill="#d9ac45" stroke="#5a3d1a" stroke-width="4"/><circle cx="74" cy="32" r="5" fill="#5a3d1a"/><circle cx="98" cy="32" r="5" fill="#5a3d1a"/><circle cx="74" cy="56" r="5" fill="#5a3d1a"/><circle cx="98" cy="56" r="5" fill="#5a3d1a"/></g><path d="M112 8 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#3f7f7a"/></svg>
     <h1>ألعاب <em>يمعتنا</em></h1>
   </div>
+<div class="sky" aria-hidden="true"><svg viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="skS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc0bb"/><stop offset="1" stop-color="#3f7f7a"/></linearGradient>
+<radialGradient id="skSun"><stop offset="0" stop-color="#f7dc8c"/><stop offset=".6" stop-color="#f3d27a" stop-opacity=".9"/><stop offset="1" stop-color="#f3d27a" stop-opacity="0"/></radialGradient>
+<pattern id="skW" width="10" height="12" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="5" height="6" rx="1" fill="#fff3d0" opacity=".55"/></pattern></defs>
+<circle class="skSun" cx="820" cy="78" r="78" fill="url(#skSun)"/>
+<g fill="#e4d0a2"><rect x="0" y="120" width="58" height="72"/><rect x="66" y="96" width="40" height="96"/><rect x="114" y="132" width="52" height="60"/><rect x="200" y="112" width="44" height="80"/><rect x="252" y="138" width="40" height="54"/><rect x="372" y="90" width="38" height="102"/><rect x="772" y="72" width="44" height="120"/><rect x="940" y="104" width="46" height="88"/><rect x="994" y="82" width="40" height="110"/><rect x="1042" y="124" width="54" height="68"/><rect x="1104" y="98" width="42" height="94"/><rect x="1152" y="130" width="48" height="62"/></g>
+<g stroke="#6e4a16" stroke-width="2.5" stroke-linejoin="round">
+<path d="M420 192V78q0-26 16-26t16 26v114z" fill="#c9a462"/><path d="M436 52v-14" stroke-width="2"/>
+<path d="M468 192V70c10-6 24-6 32 0v122z" fill="#b88e4a"/><path d="M472 92h24M472 112h24M472 132h24M472 152h24M472 172h24" stroke="#fff3d0" stroke-width="1.5" opacity=".5"/>
+<path d="M570 192v-30h8v-30h8v-30h6v-30h4v-30h2l1-34h2l1 34h2v30h4v30h6v30h8v30h8v30z" fill="#d9ac45"/>
+<rect x="578" y="134" width="44" height="58" fill="url(#skW)" stroke="none"/>
+<path d="M676 192V66l26 22v104zM710 192V84l22 18v90z" fill="#c9a462"/><rect x="680" y="96" width="18" height="96" fill="url(#skW)" stroke="none"/>
+<path d="M866 192V86c30 14 44 52 42 106z" fill="#e9dcc0"/><path d="M866 86v-12M866 120c16 6 28 20 32 38" stroke-width="2" fill="none"/>
+<path d="M1062 192V60l14-10 14 10v132z" fill="#b88e4a"/><rect x="1066" y="68" width="20" height="124" fill="url(#skW)" stroke="none"/>
+</g>
+<g fill="#8a6a3e" stroke="#6e4a16" stroke-width="2.5" stroke-linejoin="round">
+<path d="M110 192v-36h62v36z"/><path d="M150 156v-30h16v30" fill="#a07d4c"/><path d="M152 132h12M152 138h12M152 144h12" stroke="#f6eedf" stroke-width="1.5"/>
+<path d="M290 192v-40h80v40z"/><path d="M296 152v-36h20v36" fill="#a07d4c"/><path d="M299 122h14M299 128h14M299 134h14" stroke="#f6eedf" stroke-width="1.5"/><path d="M332 192v-16a6 6 0 0112 0v16" fill="#5a3d1a"/>
+<path d="M630 192v-34h96v34z"/><path d="M648 158a30 30 0 0160 0z" fill="#d9ac45"/><path d="M678 128v-10" stroke-width="2"/><path d="M675 113a5 5 0 106 6 4 4 0 11-6-6z" fill="#d9ac45" stroke="none"/>
+<path d="M734 192V96h12v96zM731 96h18l-9-14z" fill="#a07d4c"/><path d="M732 120h16" stroke-width="2"/>
+<path d="M650 192v-14a6 6 0 0112 0v14M694 192v-14a6 6 0 0112 0v14" fill="#5a3d1a"/>
+<path d="M760 192v-38h74v38z"/><path d="M806 154v-34h20v34" fill="#a07d4c"/><path d="M809 126h14M809 132h14M809 138h14" stroke="#f6eedf" stroke-width="1.5"/>
+<path d="M990 192v-30h66v30z"/><path d="M996 162v-28h16v28" fill="#a07d4c"/>
+</g>
+<g fill="none" stroke="#6e4a16" stroke-width="5" stroke-linecap="round"><path d="M238 192c-2-22 2-40 8-54M452 192c2-24-2-42-8-58M922 192c-2-22 3-40 10-52M1128 192c1-20-2-36-6-48"/></g>
+<g fill="#4f8a3c" stroke="#2f5a24" stroke-width="1.5" stroke-linejoin="round">
+<path d="M246 138c-14-8-28-4-36 6 12-4 24-2 36-6zM246 138c10-12 26-14 36-6-14 0-24 2-36 6zM246 138c-4-14 2-26 14-30-6 10-10 20-14 30zM246 138c-8-12-20-16-30-12 12 2 22 6 30 12zM246 138c14-2 26 4 30 14-10-8-20-10-30-14z"/>
+<path d="M444 134c-14-8-28-4-36 6 12-4 24-2 36-6zM444 134c10-12 26-14 36-6-14 0-24 2-36 6zM444 134c-4-14 2-26 14-30-6 10-10 20-14 30zM444 134c-8-12-20-16-30-12 12 2 22 6 30 12zM444 134c14-2 26 4 30 14-10-8-20-10-30-14z"/>
+<path d="M932 140c-14-8-28-4-36 6 12-4 24-2 36-6zM932 140c10-12 26-14 36-6-14 0-24 2-36 6zM932 140c-4-14 2-26 14-30-6 10-10 20-14 30zM932 140c-8-12-20-16-30-12 12 2 22 6 30 12zM932 140c14-2 26 4 30 14-10-8-20-10-30-14z"/>
+<path d="M1122 144c-14-8-28-4-36 6 12-4 24-2 36-6zM1122 144c10-12 26-14 36-6-14 0-24 2-36 6zM1122 144c-4-14 2-26 14-30-6 10-10 20-14 30zM1122 144c-8-12-20-16-30-12 12 2 22 6 30 12zM1122 144c14-2 26 4 30 14-10-8-20-10-30-14z"/></g>
+<rect x="0" y="191" width="1200" height="39" fill="url(#skS)"/><path d="M0 191h1200" stroke="#6e4a16" stroke-width="3"/>
+<g class="skWav" fill="none" stroke="#e8f4f1" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M-40 206q10-6 20 0t20 0M60 214q10-6 20 0t20 0M180 204q10-6 20 0t20 0M300 216q10-6 20 0t20 0M420 206q10-6 20 0t20 0M540 214q10-6 20 0t20 0M660 204q10-6 20 0t20 0M780 216q10-6 20 0t20 0M900 206q10-6 20 0t20 0M1020 214q10-6 20 0t20 0M1140 204q10-6 20 0t20 0M1260 216q10-6 20 0t20 0"/></g>
+<g class="skDhow"><g transform="translate(0 0)" stroke="#5a3d1a" stroke-width="2" stroke-linejoin="round"><path d="M-30 205h60l-8 12h-40z" fill="#8a5d0f"/><path d="M0 205v-46" fill="none"/><path d="M2 160c16 10 24 26 24 42H2z" fill="#fff8ea"/><path d="M-2 166c-12 8-18 22-18 36h18z" fill="#f3d27a"/></g></g>
+</svg></div>
 </header>
 <nav aria-label="التنقل" id="topbar" hidden><div class="wrap"><span class="bk2"><a href="#home" class="back">→ جميع الألعاب</a><a href="#marathon" class="back back2" id="backP" hidden>→ الرجوع</a></span><b id="curT"></b></div></nav>
 

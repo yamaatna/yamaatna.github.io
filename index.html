@@ -1375,7 +1375,7 @@ function dsTick(){const s=ST.dass;if(!s||s.m!=='net'||tab!=='dass')return;const 
 function dsHostRound(s,P){const D=dsD(s),M=D._m||{},r=(M.r||0)+1,used=M.used||[],k=i=>DAS[i][0];let L=fresh('dass',sh(rng(s.code*7+41+r),DAS.map((_,i)=>i)),k).filter(i=>!used.includes(i));if(!L.length)L=DAS.map((_,i)=>i);const q=L[0];useSeen('dass',[q],k);
  const m={r,R:M.R||s.R||5,p:P,d:P[Math.floor(Math.random()*P.length)],q,used:used.concat(q),t:Date.now()};fbApply('dass_'+s.code,'/_m',m,false);fetch(fbUrl(`games/dass_${s.code}/_m`),{method:'PUT',body:JSON.stringify(m)}).catch(()=>{})}
 function dsHostSet(s,patch){const D=dsD(s),m=Object.assign({},D._m||{},patch);fbApply('dass_'+s.code,'/_m',m,false);fetch(fbUrl(`games/dass_${s.code}/_m`),{method:'PUT',body:JSON.stringify(m)}).catch(()=>{})}
-GAMES.push({k:'dass',one:true,tag:'كلٌّ من جواله',q:'من جاءه سؤال آخر؟',e:'',d:'سؤال مختلف لواحد منكم',t:'من جاءه سؤال مختلف؟',lead:'كل لاعب يقرأ سؤاله في جواله ويكتب إجابته. كلكم جاءكم السؤال نفسه إلا لاعبًا واحدًا جاءه سؤال مختلف وهو لا يدري. ثم تظهر الإجابات كلها مع السؤال الأصلي، فناقشوا وصوّتوا على صاحب الإجابة الغريبة.',
+GAMES.push({k:'dass',one:true,tag:'كلٌّ من جواله',q:'من جاءه سؤال مختلف؟',e:'',d:'سؤال مختلف لواحد منكم',t:'سؤال مدسوس',lead:'كل لاعب يقرأ سؤاله في جواله ويكتب إجابته. كلكم جاءكم السؤال نفسه إلا لاعبًا واحدًا جاءه سؤال مختلف وهو لا يدري. ثم تظهر الإجابات كلها مع السؤال الأصلي، فناقشوا وصوّتوا على صاحب الإجابة الغريبة.',
  inplay:s=>s.m==='net'?!!(dsD(s)._m&&dsD(s)._m.r):s.ph!=='setup',
  start(code){const nm=(document.getElementById('dsName')?.value||PNAME||'').trim()||'لاعب';if(nm!==PNAME)setName(nm);ST.dass={m:'net',code,name:nm,sc:0,done:{},typed:'',a:'',ar:0,v:null,vr:0}},
  render(el){let s=ST.dass;

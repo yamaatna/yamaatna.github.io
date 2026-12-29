@@ -1236,7 +1236,7 @@ GAMES.push({k:'player',one:true,tag:'مع حَكَم وجرس',q:'هل تعرف 
  click(e){const s=ST.player;if(!s)return;
   if(e.target.closest('[data-show]')){s.shownA=true;return true}
   const w=e.target.closest('[data-pw]');if(w){const k=+w.dataset.pw;if(k>=0)s.ts[k]+=4-s.shown;s.win=k;s.shownA=true;return true}
-  const l=e.target.closest('[data-pl]');if(l){const k=+l.dataset.pl;s.lock=s.lock===-1?k:2;if(s.lock===2){if(s.shown<3){s.shown++;s.lock=-1}else{s.win=-1;s.shownA=true}}return true}
+  const l=e.target.closest('[data-pl]');if(l){const k=+l.dataset.pl;s.lock=s.lock===-1?k:2;return true}
   const a=e.target.closest('[data-p]')?.dataset.p;if(a==='more'){s.shown++;s.lock=-1;return true}if(a==='nextr'){s.i++;s.shown=1;s.lock=-1;s.win=null;s.shownA=false;return true}},
  submit(e){if(e.target.id!=='plF')return;e.preventDefault();const s=ST.player,v=$('plIn').value.trim();if(!v)return;s.typed=v;const n=PLAYERS[s.list[s.i]][0];s.res=match(v,n)?'ok':'no';if(s.res==='ok')s.sc+=6-s.shown;return true}
 });

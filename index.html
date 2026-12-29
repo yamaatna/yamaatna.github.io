@@ -2256,6 +2256,10 @@ const SB={jeem:TSR,uaeq:TSR,feud:TSR,wave:s=>s.ph!=='set'?TSR(s):null,dass:s=>s.
  num:s=>s.mode==='judge'&&s.names?s.names.map(n=>({n,s:s.tot[n]||0})):null};
 let SBLAST='',DCODE='';try{DCODE=localStorage.getItem('dcode')||''}catch(e){}if(!DCODE){DCODE=String(10000+Math.floor(Math.random()*89999));try{localStorage.setItem('dcode',DCODE)}catch(e){}}
 const sbCode=s=>String(s&&s.code||DCODE);
+document.addEventListener('click',e=>{const a=e.target.closest('#tbScr');if(!a)return;e.preventDefault();let v='',ty='room';
+ try{if(PARTY&&PARTY.code){v=String(PARTY.code)}else if(tab&&ST[tab]){v=sbCode(ST[tab]);ty='game'}}catch(x){}
+ if(v){clearTimeout(boardPoll.t);boardPoll.t=null;BOARD={code:v,type:ty,party:null,rows:null,kind:'',err:'',g:''};try{localStorage.setItem('bcode',v);localStorage.setItem('btype',ty);localStorage.removeItem('bg')}catch(x){}}
+ go('board')},true);
 function sbRowsOf(g){try{return SB[g.k]&&ST[g.k]?SB[g.k](ST[g.k]):null}catch(e){return null}}
 function sbPush(g){try{const rows=sbRowsOf(g);if(!rows)return;const sc=sbCode(ST[g.k]),j=JSON.stringify({g:g.k,rows,sc,p:PARTY&&PARTY.code});if(j===SBLAST)return;SBLAST=j;const body=JSON.stringify({g:g.k,rows,t:Date.now()});
  if(PARTY&&PARTY.code)fetch(fbUrl('games/sb_'+PARTY.code),{method:'PUT',body}).catch(()=>{});fetch(fbUrl('games/sbg_'+sc),{method:'PUT',body}).catch(()=>{})}catch(e){}}

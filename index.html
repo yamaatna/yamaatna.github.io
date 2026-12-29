@@ -1221,17 +1221,18 @@ GAMES.push({k:'huroof',one:true,tag:'مع حَكَم وجرس',q:'من يصل أ
 });
 
 /* ===== خمّن اللاعب ===== */
-GAMES.push({k:'player',one:true,tag:'مع حَكَم وجرس',q:'هل تعرف هذا النجم؟',e:'',d:'تعرّف على اللاعب من المعلومات',t:'خمّن اللاعب',judge:true,lead:'ثمانية لاعبين، يكشف الحَكَم معلوماتهم واحدةً تلو الأخرى. من يعرف اللاعب من المعلومة الأولى يحصل على ٥ نقاط، ومن الثانية على ٤، وهكذا.',
- start(code,mode){const r=rng(code*7+3);ST.player={mode:'judge',code,i:0,shown:1,sc:0,ts:[0,0],res:null,typed:'',shownA:false,list:useSeen('player',fresh('player',sh(r,PLAYERS.map((_,i)=>i)),i=>PLAYERS[i][0]).slice(0,8),i=>PLAYERS[i][0])}},
+GAMES.push({k:'player',one:true,tag:'مع حَكَم وجرس',q:'هل تعرف هذا النجم؟',e:'',d:'تعرّف على اللاعب من المعلومات',t:'خمّن اللاعب',judge:true,lead:'تختارون عدد اللاعبين (8 أو 12 أو 16 أو 20)، ويكشف الحَكَم معلوماتهم واحدةً تلو الأخرى. من يعرف اللاعب من المعلومة الأولى يحصل على ٥ نقاط، ومن الثانية على ٤، وهكذا.',
+ start(code,mode){const r=rng(code*7+3);ST.player={mode:'judge',code,i:0,shown:1,sc:0,ts:[0,0],res:null,typed:'',shownA:false,step:'n',pool:fresh('player',sh(r,PLAYERS.map((_,i)=>i)),i=>PLAYERS[i][0]),list:[]}},
  render(el){const s=ST.player;if(!s){el.innerHTML=judgeScreen('player','أنت الحَكَم: تكشف المعلومات واحدةً تلو الأخرى، ويجيب الفريقان شفهيًا، وتمنح النقاط لمن عرف اللاعب أولًا.');return}
-  if(s.list&&s.i>=s.list.length){el.innerHTML=s.mode==='judge'?judgeEnd('player',s):result('player','نتيجتي في خمّن اللاعب',s.sc+' من 40',s.code);return}
+  if(s.step==='n'){el.innerHTML=`<p class="q" style="margin:0">كم لاعبًا تريدون؟</p><div class="pkgrid">${[8,12,16,20].map(n=>`<button class="pk" data-pn="${n}"><b>${n}</b><small>لاعبًا</small></button>`).join('')}</div>`;return}
+  if(s.list&&s.i>=s.list.length){el.innerHTML=s.mode==='judge'?judgeEnd('player',s):result('player','نتيجتي في خمّن اللاعب',s.sc+' من '+s.list.length*5,s.code);return}
   if(s.step==='cat'){const PC=[['all','الكل'],['l','أساطير معتزلون'],['c','نجوم اليوم'],['a','عرب وخليجيون']];el.innerHTML=`<p class="q" style="margin:0">اختر فئة اللاعبين</p><div class="pkgrid">${PC.map(([k,n])=>`<button class="pk" data-pcat="${k}"><b>${n}</b><small>${PLAYERS.filter(p=>k==='all'||(PCAT[p[0]]||'c')===k).length} لاعبًا</small></button>`).join('')}</div>`;return}
   const [n,c]=PLAYERS[s.list[s.i]],pts=6-s.shown;
-  const top=`${s.mode==='judge'?teamScore(s):codeBar(s.code)+`<div class="score"><span>اللاعب<b>${s.i+1}/8</b></span><span>نقاطك<b>${s.sc}</b></span></div>`}<ol class="clues">${c.slice(0,s.shown).map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  const top=`${s.mode==='judge'?teamScore(s):codeBar(s.code)+`<div class="score"><span>اللاعب<b>${s.i+1}/${s.list.length}</b></span><span>نقاطك<b>${s.sc}</b></span></div>`}<ol class="clues">${c.slice(0,s.shown).map(x=>`<li>${x}</li>`).join('')}</ol>`;
   const more=s.shown<5?'<button class="btn3" data-p="more">معلومة أخرى</button>':'';
-  if(s.mode==='judge'){el.innerHTML=top+`<p class="note" style="margin:0">اللاعب ${s.i+1} من 8 · الإجابة الآن بـ ${pts} نقاط</p>`+hideAns({shown:s.shownA},n)+more+judgeBtns(pts);return}
+  if(s.mode==='judge'){el.innerHTML=top+`<p class="note" style="margin:0">اللاعب ${s.i+1} من ${s.list.length} · الإجابة الآن بـ ${pts} نقاط</p>`+hideAns({shown:s.shownA},n)+more+judgeBtns(pts);return}
   el.innerHTML=top+(s.res?verdict(s.res==='ok',n,s.typed,'player')+'<button class="btn" data-p="next">اللاعب التالي</button>':`<p class="note" style="margin:0">الإجابة الآن بـ ${pts} نقاط</p>${more}${answerBox('pl')}<button class="btn2" data-p="give">لا أعرف</button>`);},
- click(e){const s=ST.player;if(!s)return;const pc=e.target.closest('[data-pcat]');if(pc){const k=pc.dataset.pcat,ids=PLAYERS.map((_,i)=>i).filter(i=>k==='all'||(PCAT[PLAYERS[i][0]]||'c')===k);s.list=sh(rng(s.code*7+3),ids).slice(0,8);s.step=null;return true}
+ click(e){const s=ST.player;if(!s)return;const pn=e.target.closest('[data-pn]');if(pn){s.list=useSeen('player',s.pool.slice(0,+pn.dataset.pn),i=>PLAYERS[i][0]);s.pool=null;s.step=null;return true}const pc=e.target.closest('[data-pcat]');if(pc){const k=pc.dataset.pcat,ids=PLAYERS.map((_,i)=>i).filter(i=>k==='all'||(PCAT[PLAYERS[i][0]]||'c')===k);s.list=sh(rng(s.code*7+3),ids).slice(0,8);s.step=null;return true}
   if(e.target.closest('[data-show]')){s.shownA=true;return true}
   const w=e.target.closest('[data-aw]');if(w){const k=+w.dataset.aw;if(k>=0)s.ts[k]+=6-s.shown;s.i++;s.shown=1;s.shownA=false;return true}
   if(e.target.closest('[data-fix]')){s.res='ok';s.sc+=6-s.shown;return true}

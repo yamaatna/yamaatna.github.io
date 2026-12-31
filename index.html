@@ -1143,12 +1143,13 @@ function jChoices(k,q,a,r){if(q.includes('⟪'))return null;if(JCH[q])return sh(
  if(pool.length<4)return null;return sh(r,pool.concat([a]))}
 const UAEC=['الدوري الإماراتي','نادي العين','نادي الوحدة','نادي الجزيرة','شباب الأهلي','نادي الشارقة','نادي الوصل','نادي النصر','نادي الشباب','نادي الشعب','نادي بني ياس','نادي الظفرة','نادي عجمان','نادي كلباء'];function JCATS(){return Object.keys(JPOOL).filter(k=>!UAEC.includes(k)&&k!=='الدين والتاريخ الإسلامي'&&k!=='القرآن الكريم')}function UCATS(){return UAEC.filter(k=>JPOOL[k])}
 const USC=/بأي نتيجة|كم النتيجة|ما نتيجة|كم كانت نتيجة|ما النتيجة|انتهت.{0,30}بنتيجة/,USR=/من سجّل|من سجل|من صاحب هدف/,UPT=/كم نقطة|بكم نقطة|كم نقاط|عدد نقاط/;
-function uaeqLvl(k,q,a){if(USC.test(q))return 4;if(USR.test(q))return 3;return qlvl(k,q,a)}
+const UDR=/بأي نتيجة تعادل/,UTT=/كم (لقبًا|لقب|بطولة|بطولات)|كم مرة (فاز|توّج|حقق|حصد)/,UGL=/كم هدفًا سجّل|كم هدف سجّل|كم هدفًا سجل/,UGX=/أمام|نهائي|مباراة|الجولة|ضد|ذهاب|إياب/;
+function uaeqLvl(k,q,a){if(UDR.test(q)||UTT.test(q))return 2;if(USC.test(q))return 4;if(USR.test(q))return 3;return qlvl(k,q,a)}
 function jeemBoard(cats,code,beg,gk){const r=rng(code*7+1),vals=[200,200,400,400,600,600];
  const ORD={2:[2,3,1,4],3:[3,4,2,1],4:[4,3,2,1]};
- return cats.map(k=>{const by={1:[],2:[],3:[],4:[]};fresh(gk||'jeem',sh(r,JPOOL[k]),x=>x[0]).forEach(x=>by[gk==='uaeq'?uaeqLvl(k,x[0],x[1]):qlvl(k,x[0],x[1])].push(x));if(gk==='uaeq'){const sc=by[4].filter(x=>USC.test(x[0])),ot=by[4].filter(x=>!USC.test(x[0]));if(!ot.length&&sc.length&&by[3].length>2)ot.push(by[3].pop());by[4]=sc.slice(0,1).concat(ot,sc.slice(1))}const pick=[];
+ return cats.map(k=>{const by={1:[],2:[],3:[],4:[]};fresh(gk||'jeem',sh(r,JPOOL[k]),x=>x[0]).forEach(x=>by[gk==='uaeq'?uaeqLvl(k,x[0],x[1]):qlvl(k,x[0],x[1])].push(x));if(gk==='uaeq'){const dr=by[2].filter(x=>UDR.test(x[0])),od=by[2].filter(x=>!UDR.test(x[0]));by[2]=dr.slice(0,1).concat(od,dr.slice(1))}if(gk==='uaeq'){const sc=by[4].filter(x=>USC.test(x[0])),ot=by[4].filter(x=>!USC.test(x[0]));if(!ot.length&&sc.length&&by[3].length>2)ot.push(by[3].pop());by[4]=sc.slice(0,1).concat(ot,sc.slice(1))}const pick=[];
   [2,2,3,3,4,4].forEach(d=>{for(const o of ORD[d])if(by[o].length){pick.push(by[o].shift());break}});
-  return{name:k,tiles:pick.map((x,i)=>({v:vals[i],q:x[0],a:gk==='uaeq'&&UPT.test(x[0])&&/\d/.test(x[1])?x[1]+' (يُقبل ±١)':x[1],res:null,ch:beg&&vals[i]===600?jChoices(k,x[0],x[1],r):null}))}})}
+  return{name:k,tiles:pick.map((x,i)=>({v:vals[i],q:x[0],a:gk==='uaeq'&&UPT.test(x[0])&&/\d/.test(x[1])?x[1]+' (يُقبل ±١)':gk==='uaeq'&&UGL.test(x[0])&&!UGX.test(x[0])&&/\d/.test(x[1])?x[1]+' (يُقبل ±٢)':x[1],res:null,ch:beg&&vals[i]===600?jChoices(k,x[0],x[1],r):null}))}})}
 GAMES.push({k:'jeem',one:true,inplay:s=>s.step==='play',tag:'مع حَكَم',q:'من بطل الليلة؟',e:'',d:'لوحة أسئلة ونقاط',t:'بطل اليمعة',judge:true,lead:'يختار الحَكَم ست فئات: أسئلة متوسطة بـ٢٠٠، وصعبة بـ٤٠٠، وصعبة جدًا بـ٦٠٠. ولكل فريق ثلاث مميزات يستخدم كل واحدة مرة.',
  start(code,mode){ST.jeem={mode:'judge',code,step:'cats',sel:[],perks:[[],[]],used:[{},{}],act:null,ts:[0,0],turn:0,open:null,shown:false,board:null}},
  render(el){const s=ST.jeem;if(!s){el.innerHTML=judgeScreen('jeem','أنت الحَكَم: تختار الفئات، ويختار الفريقان السؤال بالتناوب، وتقرؤه عليهم ثم تمنح النقاط.',1);return}

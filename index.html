@@ -2976,7 +2976,7 @@ GAMES.push({k:'talmih',q:'تعرفها من أول تلميح؟',e:'',d:'خمس 
  start(code,mode){const r=rng(code*7+21),k=p=>p.a;const list=useSeen('talmih',fresh('talmih',sh(r,TALMIH),k).slice(0,mode==='judge'?10:8),k).map(p=>TALMIH.indexOf(p));
   ST.talmih={code,mode:mode||'code',list,i:0,shown:1,done:false,ok:null,guess:'',tries:0,sc:0,ts:[0,0],got:[]}},
  render(el){const s=ST.talmih;
-  if(!s){el.innerHTML=modeScreen('talmih','الحَكَم يكشف التلميحات واحدًا بعد الآخر، وأول فريق يعرف الإجابة يأخذ نقاط التلميح الحالي. عشرة ألغاز.','ثمانية ألغاز بالترتيب نفسه للجميع. اكتب إجابتك متى عرفتها، وكل تلميح إضافي ينقص نقطة.',true);return}
+  if(!s){el.innerHTML=modeScreen('talmih','الحَكَم يكشف التلميحات واحدًا بعد الآخر، وأول فريق يعرف الإجابة يأخذ نقاط التلميح الحالي. عشرة ألغاز.','ثمانية ألغاز بالترتيب نفسه للجميع. اكتب إجابتك متى عرفتها، وكل تلميح إضافي ينقص نقطة.',true)+lbBlock();return}
   const n=s.list.length;
   if(s.i>=n){el.innerHTML=s.mode==='judge'?`<div class="res"><p class="big" style="color:var(--sun)">${s.ts[0]===s.ts[1]?'تعادل':TEAMS[s.ts[0]>s.ts[1]?0:1]+' يفوز'}</p><div class="score"><span>${TEAMS[0]}<b>${s.ts[0]}</b></span><span>${TEAMS[1]}<b>${s.ts[1]}</b></span></div><button class="btn2" data-home="talmih">لعبة جديدة</button></div>`:result('talmih','نتيجتي في تلميح',s.sc+' نقطة',s.code);return}
   const p=TALMIH[s.list[s.i]],pts=6-s.shown;

@@ -1791,13 +1791,24 @@ GAMES.push({k:'dass',one:true,tag:'كلٌّ من جواله',q:'من جاءه س
 
 /* ===== أسرع جواب (لعبة جماعية) ===== */
 let FQP=null;
-function fqPool(){if(FQP)return FQP;FQP=[];KQ.forEach(([lv,q,o])=>FQP.push({c:'منوع',q,a:o[0],o,l:lv+1}));for(const c in JPOOL)JPOOL[c].forEach(([q,a])=>{if(q.includes('⟦')||q.includes('⟪')||q.includes('⟬')||q.includes('⟮')||String(a).length>40)return;FQP.push({c,q,a,l:JLV[q]||qlvl(c,q,a)})});try{for(const c in MTPOOL)MTPOOL[c].forEach(x=>{const q=x[0];let a=String(x[1]).replace(/\s*\([^)]*\)\s*$/,'');if(typeof q!=='string'||/[⟦⟪⟮⟨⟬]/.test(q)||/^اذكروا/.test(q)||a.length>40)return;const im=/⦃q[a-z0-9]+§(\d)⦄/.exec(q);if(q.includes('⦃')&&(!im||im[1]!=='0'))return;FQP.push({c,q,a,l:(x[2]||1)+1,f:1})})}catch(e){}return FQP}
+function fqPool(){if(FQP)return FQP;FQP=[];KQ.forEach(([lv,q,o])=>FQP.push({c:'منوع',q,a:o[0],o,l:lv+1}));for(const c in JPOOL)JPOOL[c].forEach(([q,a])=>{if(q.includes('⟦')||q.includes('⟪')||q.includes('⟬')||q.includes('⟮')||String(a).length>40)return;FQP.push({c,q,a,l:JLV[q]||qlvl(c,q,a)})});try{for(const c in MTPOOL)MTPOOL[c].forEach(x=>{const q=x[0];let a=String(x[1]).replace(/\s*\([^)]*\)\s*$/,'');if(typeof q!=='string'||/[⟦⟪⟮⟨⟬]/.test(q)||/^اذكروا/.test(q)||a.length>40)return;const im=/⦃q[a-z0-9]+§(\d)⦄/.exec(q);if(q.includes('⦃')&&(!im||im[1]!=='0'))return;if(c==='أكمل الآية'||c==='أكمل الحديث')return;FQP.push({c,q,a,l:(x[2]||1)+1,f:1})})}catch(e){}return FQP}
 function fqTyKey(q){const w=String(q).replace(/[؟?:،]/g,' ').trim().split(/\s+/);let k;if(w[0]==='في'&&/^أي/.test(w[1]||''))k=w.slice(0,3);else if(/^(ما|من|أي|أيّ|ماذا)$/.test(w[0]))k=w.slice(0,2);else return null;const s=k[k.length-1]||'';if(!s||/^(الذي|التي|اسم|أكبر|أصغر|أول|آخر|أطول|أقصر|أعلى|أكثر|أقل|أقدم|أحدث|أسرع|أبعد|أقرب|أعمق|أشهر|عدد|هو|هي|كان|كانت|يسمى|تسمى|هذه|هذا|لقب|معنى|نوع)$/.test(s))return null;return k.join(' ')}
 let FQTYC=null;function fqTy(){if(FQTYC)return FQTYC;const g={},a={};fqPool().forEach(y=>{const k=fqTyKey(y.q),u=String(y.a);if(!k||y.q.includes('⦃')||y.q.includes('⟬'))return;(g[k]=g[k]||[]);if(!g[k].some(z=>z[0]===u))g[k].push([u,y.c]);(a[u]=a[u]||[]);if(!a[u].includes(k))a[u].push(k)});for(const k in g)if(g[k].length<4)delete g[k];FQTYC={g,a};return FQTYC}
 const FQLOOSE=['دول','جغرافيا','الإمارات','الدين والتاريخ الإسلامي','القرآن الكريم'];const FQO={};const FQSTOP=new Set(['ما','من','في','على','عن','إلى','التي','الذي','هو','هي','أي','كم','مع','أول','عام','سنة','موسم','كان','كانت','بعد','قبل','الله']);
 function fqW(q){return new Set(String(q).replace(/[؟?،,.:«»()]/g,' ').split(/\s+/).filter(w=>w.length>2&&!FQSTOP.has(w)))}
+const FQSETS=[['قارة',['آسيا','أفريقيا','أوروبا','أمريكا الشمالية','أمريكا الجنوبية','أستراليا','أوقيانوسيا','القارة القطبية الجنوبية']],
+['شهر هجري',['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة']],
+['شهر',['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']],
+['يوم',['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة']],
+['كوكب',['عطارد','الزهرة','الأرض','المريخ','المشتري','زحل','أورانوس','نبتون']],
+['محيط',['المحيط الهادئ','المحيط الأطلسي','المحيط الهندي','المحيط المتجمد الشمالي','المحيط المتجمد الجنوبي']],
+['لون',['الأحمر','الأزرق','الأصفر','الأخضر','البرتقالي','البنفسجي','الوردي','الأسود','الأبيض','الرمادي','البني']],
+['صلاة',['الفجر','الظهر','العصر','المغرب','العشاء']],
+['إمارة',['أبوظبي','دبي','الشارقة','عجمان','أم القيوين','رأس الخيمة','الفجيرة']]];
+function fqSet(x){const RX={'قارة':/قار[ةت]/,'شهر هجري':/شهر|أشهر/,'شهر':/شهر|أشهر/,'يوم':/يوم|أيام/,'كوكب':/كوكب|كواكب/,'محيط':/محيط/,'لون':/لون|ألوان/,'صلاة':/صلاة|صلوات/,'إمارة':/إمار[ةا]/};const a=String(x.a).replace(/^(شهر|يوم|كوكب|قارة|إمارة|صلاة) /,'');
+ if(/^(ما|أي) (الدولة|دولة|البلد)/.test(x.q)||/سورة/.test(x.q))return null;for(const [k,L] of FQSETS){if(!RX[k].test(x.q)||!L.includes(a))continue;if(k==='شهر'&&/هجري/.test(x.q))continue;return {L,v:a}}return null}
 function fqBuild(i){const P=fqPool(),x=P[i],T=fqTy(),w=x.q.split(' '),p4=w.slice(0,4).join(' '),p3=w.slice(0,3).join(' '),k0=fqTyKey(x.q),ak=new Set(T.a[x.a]||[]),two=/ و/.test(x.a),dg=/\d/.test(x.a),num=/^\d+$/.test(x.a),lg=(x.q.match(/(?:الدوري|كأس) [^ ؟]+/)||[''])[0],W=fqW(x.q),best={},r=rng(i*13+5);
- if(x.q.includes('⟬'))return null;
+ if(x.q.includes('⟬'))return null;const S=fqSet(x);if(S){const O=sh(r,S.L.filter(v=>v!==S.v)).slice(0,5);return O.map(v=>x.a.startsWith('شهر ')&&!v.startsWith('شهر ')?'شهر '+v:v)}
  for(const y of P){if(y===x)continue;const u=String(y.a);if(u===x.a||u.length>40||/ و/.test(u)!==two||/\d/.test(u)!==dg||(/^\d+$/.test(u))!==num||u.includes(x.a)||x.a.includes(u))continue;
   const same=y.c===x.c,ky=fqTyKey(y.q),m4=same&&y.q.startsWith(p4),m3=same&&w.length>3&&y.q.startsWith(p3),mk=!!(k0&&ky===k0),ma=ky&&ak.has(ky)&&(T.a[u]||[]).includes(ky);
   if(!(m4||m3||mk||ma))continue;if(lg&&!y.q.includes(lg)&&(m4||m3))continue;
